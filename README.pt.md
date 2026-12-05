@@ -56,9 +56,9 @@ Essas são decisões da aplicação. Padrões de referência vivem em [stougeiro
 
 O Base traz um ciclo de vida FPM e um kernel runtime-neutral. Com OPcache e route caching, o overhead do framework é pequeno comparado a banco e rede.
 
-No benchmark de referência com 80 workers FPM, o Base sustentou **500 req/s por 60 segundos**, com **p95 entre 3 ms e 14 ms** e zero falhas HTTP. Isso mede a camada Base/HTTP, não uma aplicação completa.
+No benchmark de referência no-op com 80 workers FPM em PHP 8.3, o Base sustentou **500, 750 e 1.000 req/s**, com três execuções de cada e **zero requisições falhas ou descartadas**. O p95 ficou em até **2,6 ms** e o p99 em até **10,9 ms**. Em 1.000 req/s, a stack usou aproximadamente **um dos quatro núcleos de CPU**. A maior taxa sustentada sob os mesmos limites foi **2.000 req/s**; a primeira falha após retry foi em **2.500 req/s**. Isso mede a camada Base/HTTP, não uma aplicação completa.
 
-Throughput e latência reais dependem de banco, serviços externos, logging, serialização e dimensionamento de workers. Veja [BENCHMARK.md](BENCHMARK.md).
+Throughput e latência reais dependem de banco, serviços externos, logging, serialização e dimensionamento de workers. Veja [BENCHMARK.pt.md](BENCHMARK.pt.md).
 
 ## 🚀 Exemplo de uso
 

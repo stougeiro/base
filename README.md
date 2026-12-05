@@ -56,7 +56,7 @@ Those are application decisions. Reference wiring and expansion patterns live in
 
 Base ships an FPM request lifecycle and a runtime-neutral kernel. With OPcache enabled, and route caching when routing is used, framework overhead is small compared with database and network costs.
 
-In a reference no-op benchmark with 80 FPM workers, Base sustained **500 req/s for 60 seconds** with **p95 between 3 ms and 14 ms** and zero failed requests. This measures the Base/HTTP layer, not a complete application.
+In a reference no-op benchmark with 80 FPM workers on PHP 8.3, Base sustained **500, 750, and 1,000 req/s** across three runs each with **zero failed or dropped requests**. p95 stayed at or below **2.6 ms** and p99 at or below **10.9 ms**. At 1,000 req/s the stack used approximately **one of four CPU cores**. The maximum sustained rate under the same thresholds was **2,000 req/s**; the first failure after retry was **2,500 req/s**. This measures the Base/HTTP layer, not a complete application.
 
 Real throughput and latency depend on database queries, external services, logging, serialization, and worker sizing. See [BENCHMARK.md](BENCHMARK.md) for methodology, environment, and caveats.
 
