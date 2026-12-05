@@ -2,20 +2,14 @@
 
 namespace Tests\Fixtures;
 
-use STDW\Contract\Container\ContainerInterface;
-use STDW\Contract\Container\ServiceProviderInterface;
+use STDW\Contract\Container\ServiceProviderAbstract;
 
 
-final class TestProvider implements ServiceProviderInterface
+final class TestProvider extends ServiceProviderAbstract
 {
     public static int $registered = 0;
     public static int $booted = 0;
     public static int $terminated = 0;
-
-
-    public function __construct(
-        private readonly ContainerInterface $container,
-    ) { }
 
 
     public function register(): void

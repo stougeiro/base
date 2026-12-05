@@ -2,15 +2,16 @@
 
 namespace Tests\Fixtures;
 
-use STDW\Contract\Http\ResponseInterface;
-
 use Sourcerer\Contract\Http\ControllerAbstract;
+use Sourcerer\Contract\Http\HttpMethod;
+use Sourcerer\Contract\Http\HttpMethodInterface;
+use STDW\Contract\Http\ResponseInterface;
 
 
 class OkController extends ControllerAbstract
 {
-    /** @var list<string> */
-    protected array $allowed = ['get'];
+    /** @var list<HttpMethodInterface> */
+    protected array $allowed = [HttpMethod::Get];
 
 
     public function get(): ResponseInterface

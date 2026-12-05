@@ -1,6 +1,6 @@
 {
     "name": "stougeiro/base",
-    "description": "Opinionated PHP 8.2 foundation for small HTTP applications: request kernel, routing, controllers, module middleware, error handling, configuration and logging.",
+    "description": "Opinionated PHP 8.3 foundation for small HTTP applications: request kernel, routing, controllers, module middleware, error handling, configuration and logging.",
     "type": "library",
     "minimum-stability": "stable",
     "prefer-stable": true,
@@ -12,7 +12,7 @@
         }
     ],
     "keywords": [
-        "php82",
+        "php83",
         "http",
         "microframework",
         "kernel",
@@ -45,11 +45,13 @@
         ]
     },
     "require": {
-        "php": ">=8.2",
+        "php": "^8.3",
         "ext-json": "*",
-        "stougeiro/container": "^4.0",
-        "stougeiro/http": "^2.2",
-        "stougeiro/base-contract": "^0.1.1"
+        "stougeiro/container": "^0.1",
+        "stougeiro/http": "^0.1",
+        "stougeiro/base-contract": "^0.1.1",
+        "stougeiro/structure-contract": "^0.1",
+        "stougeiro/structure-immutable": "^0.1"
     },
     "autoload-dev": {
         "psr-4": {
@@ -59,13 +61,13 @@
     "require-dev": {
         "phpstan/phpstan": "^2.2",
         "pestphp/pest": "^3.8",
-        "stougeiro/router": "^1.0"
+        "stougeiro/router": "^0.1"
     },
     "scripts": {
-        "test": "pest",
-        "test:performance": "pest --testsuite=Performance",
-        "test:coverage": "pest --coverage",
-        "stan": "vendor/bin/phpstan"
+        "test": "vendor/bin/pest --testsuite='Test Suite'",
+        "test:coverage": "vendor/bin/pest --testsuite='Test Suite' --coverage --min=80",
+        "test:perf": "@php -d pcov.enabled=0 -d xdebug.mode=off vendor/bin/pest --testsuite=Performance",
+        "stan": "@php vendor/bin/phpstan analyse -c phpstan.neon"
     },
     "config": {
         "allow-plugins": {
