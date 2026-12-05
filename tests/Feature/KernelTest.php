@@ -13,7 +13,6 @@ use Tests\Fixtures\TestProvider;
 beforeEach(function () {
     bootstrap_app();
     reset_container();
-    reset_kernel();
 
     TestProvider::$registered = 0;
     TestProvider::$booted = 0;
@@ -28,10 +27,8 @@ afterEach(function () {
     remove_tree($this->logDir);
 });
 
-test('kernel creates once, boots once and handles errors and requests', function () {
+test('kernel boots once and handles errors and requests', function () {
     $kernel = Kernel::create();
-
-    expect(Kernel::create())->toBe($kernel);
 
     $request = new FakeRequest('GET', 'http://localhost/health');
 

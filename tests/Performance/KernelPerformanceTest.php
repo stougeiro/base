@@ -17,7 +17,6 @@ test('cold kernel cycles stay under budget', function () {
         Path::register('logs', $root . '/logs');
 
         reset_container();
-        reset_kernel();
 
         $kernel = Kernel::create();
         container()->singleton(RequestHandlerInterface::class, fn () => new NoopHandler());
@@ -32,7 +31,6 @@ test('cold kernel cycles stay under budget', function () {
 test('warm kernel dispatch stays under budget', function () {
     bootstrap_app();
     reset_container();
-    reset_kernel();
 
     $kernel = Kernel::create();
     container()->singleton(RequestHandlerInterface::class, fn () => new NoopHandler());

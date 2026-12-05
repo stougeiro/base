@@ -1,7 +1,6 @@
 <?php
 
 use Sourcerer\Path;
-use Sourcerer\Http\Kernel;
 use STDW\Contract\Container\ContainerInterface;
 
 pest()->extend(Tests\TestCase::class)->in('Feature');
@@ -66,13 +65,6 @@ function reset_container(): void
     }
 
     $container->singleton(ContainerInterface::class, fn () => $container);
-}
-
-function reset_kernel(): void
-{
-    $property = (new ReflectionClass(Kernel::class))->getProperty('instance');
-    $property->setAccessible(true);
-    $property->setValue(null);
 }
 
 /*
