@@ -1,11 +1,13 @@
-![PHP](https://img.shields.io/badge/PHP-%20^8.2-777BB4)
+[English](README.md) | [Português](README.pt.md)
+
+![PHP](https://img.shields.io/badge/PHP-%20^8.3-777BB4)
 ![PHPStan-Level](https://img.shields.io/badge/PHPStan-Level%209-224488)
 ![Pest-php](https://img.shields.io/badge/Tests-Passed-019733)
 ![License](https://img.shields.io/badge/License-MIT-777)
 
 # Base
 
-An opinionated PHP 8.2 foundation for small HTTP and API applications.
+An opinionated PHP 8.3 foundation for small HTTP and API applications.
 
 Base supplies the request lifecycle, error handling, configuration, and logging, plus the FPM implementations that fulfill the shared module and controller contracts. Those contracts live in `stougeiro/base-contract`. Base deliberately stops at the HTTP boundary: concrete routing, cache, views, and application wiring belong to the application.
 
@@ -13,9 +15,10 @@ The goal is a small, explicit core that is easy to inspect, replace, and test.
 
 ## ✨ Features
 
-- **Per-request kernel**: providers register and boot, modules configure themselves, the request is handled, and providers terminate.
+- **Runtime-neutral kernel**: providers register and boot, modules configure themselves, the request is handled, and providers terminate. The kernel can be created per request (FPM) or held per worker by a long-running runtime.
 - **Self-contained modules**: a module owns its routes, middleware, and controllers. Only its provider class is referenced globally.
 - **Routing and controllers**: route variables become request attributes, middleware runs around controllers, `OPTIONS` is answered automatically, and invalid verbs receive `405` with an `Allow` header.
+- **Replaceable fatal emitter**: FPM ships an emitter backed by `Fallback`; another runtime can supply its own without changing the kernel.
 - **Consistent errors**: HTML or JSON responses, `HttpException`, request reference IDs, safe production responses, and configurable logging.
 - **Secure bootstrap**: `development`, `staging`, and `production` modes with production-safe defaults.
 - **Configuration helpers**: dot-notated `env.json` and `config/*.php`. `env()` is strict and has no default; `config()` supports defaults.
@@ -35,7 +38,7 @@ composer require stougeiro/base
 
 ### Requirements
 
-- PHP 8.2 or newer.
+- PHP 8.3 or newer.
 - `ext-json`.
 
 ### What Base Does Not Include
@@ -51,7 +54,7 @@ Those are application decisions. Reference wiring and expansion patterns live in
 
 ## ⚡ Performance
 
-Base targets the FPM request lifecycle. With OPcache enabled, and route caching when routing is used, framework overhead is small compared with database and network costs.
+Base ships an FPM request lifecycle and a runtime-neutral kernel. With OPcache enabled, and route caching when routing is used, framework overhead is small compared with database and network costs.
 
 In a reference no-op benchmark with 80 FPM workers, Base sustained **500 req/s for 60 seconds** with **p95 between 3 ms and 14 ms** and zero failed requests. This measures the Base/HTTP layer, not a complete application.
 
@@ -194,11 +197,11 @@ Both fail fast instead of silently returning partial data.
 
 ### FPM runtime model
 
-Base targets PHP-FPM. Although workers are reused, PHP resets userland state for every request: `static` caches, the kernel singleton, the container, `ini_set()` changes, and error handlers do not carry over.
+Base targets PHP-FPM. Although workers are reused, PHP resets userland state for every request: `static` caches, the container, `ini_set()` changes, and error handlers do not carry over. `Kernel::create()` returns a fresh kernel instance.
 
 Request input and response emission are SAPI-based through `stougeiro/http`. The application must call `terminate()` after sending the response, ideally in a `finally` block.
 
-Long-running runtimes that reuse the process across requests are not supported.
+The bundled entrypoint and fatal fallback target FPM. Long-running runtimes must provide their own request adapter and fatal emitter; the kernel itself no longer requires a singleton.
 
 ---
 
