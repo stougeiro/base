@@ -4,7 +4,7 @@
          bootstrap="vendor/autoload.php"
          colors="true"
          defaultTestSuite="Test Suite"
->
+         cacheDirectory=".phpunit.cache">
     <testsuites>
         <testsuite name="Test Suite">
             <directory suffix="Test.php">./tests/Unit</directory>
@@ -16,7 +16,6 @@
     </testsuites>
     <source>
         <include>
-            <directory>app</directory>
             <directory>src</directory>
         </include>
     </source>
