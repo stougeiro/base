@@ -151,10 +151,6 @@ final class ErrorHandler
 
         if ($http !== null) {
             foreach ($http->headers() as $name => $value) {
-                if (preg_match('/\A[A-Za-z0-9-]{1,100}\z/', $name) !== 1) {
-                    continue;
-                }
-
                 $response = $response->withHeader($name, self::clean($value));
             }
         }

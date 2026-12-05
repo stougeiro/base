@@ -10,8 +10,9 @@ test('path registration and resolution works', function () {
     try {
         Path::register('test_root', $dir);
         $resolved = Path::get('test_root');
+        $expected = rtrim((string) realpath($dir), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
 
-        expect(str_starts_with($resolved, $dir))->toBeTrue();
+        expect($resolved)->toBe($expected);
     } finally {
         remove_dir($dir);
     }
@@ -27,7 +28,9 @@ test('path registration with $from parameter resolves relative path', function (
         Path::register('child', '/sub', 'parent');
 
         $resolved = Path::get('child');
-        expect(str_starts_with($resolved, $child))->toBeTrue();
+        $expected = rtrim((string) realpath($child), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+
+        expect($resolved)->toBe($expected);
     } finally {
         remove_dir($child);
         remove_dir($parent);

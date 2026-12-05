@@ -14,7 +14,7 @@ use Throwable;
  * composer "autoload.files" so the class exists even when boot or the PSR-4
  * autoloader fails later.
  */
-final class Fallback
+class Fallback
 {
     private const REASON = 'Internal Server Error';
 
@@ -96,10 +96,18 @@ final class Fallback
     public static function id(): string
     {
         try {
-            return strtoupper(bin2hex(random_bytes(8)));
+            return strtoupper(bin2hex(static::randomBytes(8)));
         } catch (Throwable) {
             return strtoupper(dechex(time()) . dechex(mt_rand()));
         }
+    }
+
+    /**
+     * @param int<1, max> $length
+     */
+    protected static function randomBytes(int $length): string
+    {
+        return random_bytes($length);
     }
 
     /**

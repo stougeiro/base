@@ -160,3 +160,23 @@ test('log defaults to logs path when no file is given', function () {
         remove_file($logFile);
     }
 });
+
+test('log falls back to error_log when the logs path is missing', function () {
+    $dir = temp_dir('log_missing_path_');
+    $phpLog = $dir . '/php.log';
+    $previous = ini_set('error_log', $phpLog);
+
+    try {
+        (new Log())->info('missing logs path');
+    } finally {
+        ini_set('error_log', $previous === false ? '' : $previous);
+    }
+
+    try {
+        expect((string) file_get_contents($phpLog))
+            ->toContain('ERROR')
+            ->and((string) file_get_contents($phpLog))->toContain('missing logs path');
+    } finally {
+        remove_tree($dir);
+    }
+});

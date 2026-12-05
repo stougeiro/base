@@ -3,6 +3,7 @@
 use Sourcerer\Contract\Error\HttpException;
 use Sourcerer\Contract\Log\LogInterface;
 use Sourcerer\Error\ErrorHandler;
+use Sourcerer\Path;
 use Sourcerer\Log\Log;
 use STDW\Container\Container;
 use STDW\Http\Response;
@@ -320,7 +321,8 @@ test('error handler falls back to error_log when the log service is invalid', fu
             new Response(),
         );
 
-        expect($response->getStatus())->toBe(500);
+        expect($response->getStatus())->toBe(500)
+            ->and((string) file_get_contents($this->logDir . '/php.log'))->toContain('Boom');
     } finally {
         ini_set('error_log', $previous === false ? '' : $previous);
     }
@@ -396,3 +398,98 @@ test('error handler resolves a configured renderer or falls back to the default'
         'Internal Server Error',
     ],
 ]);
+
+test('error handler bootstrap falls back to production without a root', function () {
+    reset_path();
+
+    $display = ini_get('display_errors');
+    $log = ini_get('log_errors');
+    $ignore = ini_get('zend.exception_ignore_args');
+    $level = error_reporting();
+
+    try {
+        ErrorHandler::bootstrap();
+
+        expect(ini_get('display_errors'))->toBe('0')
+            ->and(ini_get('log_errors'))->toBe('1')
+            ->and(ini_get('zend.exception_ignore_args'))->toBe('1')
+            ->and(error_reporting())->toBe(E_ALL);
+    } finally {
+        if ($display !== false) {
+            ini_set('display_errors', $display);
+        }
+
+        if ($log !== false) {
+            ini_set('log_errors', $log);
+        }
+
+        if ($ignore !== false) {
+            ini_set('zend.exception_ignore_args', $ignore);
+        }
+
+        error_reporting($level);
+    }
+});
+
+test('error handler bootstrap installs the development handler', function () {
+    $root = temp_dir('eh_dev_');
+    file_put_contents($root . '/env.json', '{"environment":"development"}');
+
+    reset_path();
+    Path::register('root', $root);
+
+    $display = ini_get('display_errors');
+    $log = ini_get('log_errors');
+    $ignore = ini_get('zend.exception_ignore_args');
+    $level = error_reporting();
+    $caught = false;
+
+    try {
+        ErrorHandler::bootstrap();
+
+        expect(ini_get('display_errors'))->toBe('1')
+            ->and(ini_get('log_errors'))->toBe('1')
+            ->and(ini_get('zend.exception_ignore_args'))->toBe('0')
+            ->and(error_reporting())->toBe(E_ALL);
+
+        try {
+            @trigger_error('deprecated', E_USER_DEPRECATED);
+            trigger_error('notice', E_USER_NOTICE);
+        } catch (ErrorException) {
+            $caught = true;
+        }
+
+        expect($caught)->toBeTrue();
+    } finally {
+        restore_error_handler();
+
+        if ($display !== false) {
+            ini_set('display_errors', $display);
+        }
+
+        if ($log !== false) {
+            ini_set('log_errors', $log);
+        }
+
+        if ($ignore !== false) {
+            ini_set('zend.exception_ignore_args', $ignore);
+        }
+
+        error_reporting($level);
+        remove_tree($root);
+    }
+});
+
+test('error handler recognizes the staging environment', function () {
+    $root = temp_dir('eh_stage_');
+    file_put_contents($root . '/env.json', '{"environment":"staging"}');
+
+    reset_path();
+    Path::register('root', $root);
+
+    try {
+        expect(new ErrorHandler(new Container()))->toBeInstanceOf(ErrorHandler::class);
+    } finally {
+        remove_tree($root);
+    }
+});

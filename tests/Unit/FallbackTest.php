@@ -48,3 +48,9 @@ test('fallback shutdown guard emits a single document on a fatal error', functio
         ->and(substr_count($output, '<!DOCTYPE html>'))->toBe(1)
         ->and($output)->toContain('Reference:');
 });
+
+test('fallback id works when entropy is unavailable', function () {
+    $id = \Tests\Support\FallbackTestable::id();
+
+    expect($id)->toMatch('/^[0-9A-F]+$/');
+});
